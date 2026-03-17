@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 )
 
 var chatApi = "https://framework.dennisaldana.com"
@@ -26,9 +27,12 @@ func messagesHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	http.Handle("/", http.FileServer(http.Dir("static")))
-	http.HandleFunc("/api/messages", messagesHandler)
-
-	fmt.Println("Server running on port 8000")
-	http.ListenAndServe(":8000", nil)
+	port := os.Getenv("PORT")
+    if port == "" {
+        port = "8000"
+    }
+    http.Handle("/", http.FileServer(http.Dir("static")))
+    http.HandleFunc("/api/messages", messagesHandler)
+    fmt.Println("Server running on port " + port)
+    http.ListenAndServe(":"+port, nil)
 }
